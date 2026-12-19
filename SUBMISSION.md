@@ -18,13 +18,13 @@ You choose whom to call first. Zero rewinds the minute. A whistle might mean the
 
 ## How I built it
 
-The telephone path uses Twilio Programmable Voice and ConversationRelay. FastAPI validates the incoming webhook and issues a single-use WebSocket ticket. Spoken requests can go to GPT-4o mini for intent and short replies in character. The keypad goes straight to the game. Interruptions cancel pending model work.
+The telephone path uses Twilio Programmable Voice and ConversationRelay. FastAPI validates the incoming webhook and issues a single-use WebSocket ticket. A local TF-IDF nearest-neighbor model matches spoken requests to example phrases. Each character has a different authored response to the same concern. Ask all four if they are scared. The keypad goes straight to the game. Interruptions cancel pending model work.
 
-Python owns the shuffled evidence, checks the route and selects the ending. A ten-digit ticket encodes progress and includes a check digit. Callers with a usable caller ID can resume through a short-lived server cache. Browser practice uses the same story engine and a local command parser.
+Python owns the shuffled evidence, checks the route and selects the ending. A ten-digit ticket encodes progress and includes a check digit. Callers with a usable caller ID can resume through a short-lived server cache. Browser practice uses the same story engine and the same local dialogue model.
 
 ## Challenges
 
-Ada needs to forget while the player remembers. Keeping the clues separate from the dialogue solved two problems at once. A rewind can reset the conversation without losing evidence, and an improvised line cannot change the correct track.
+Ada needs to forget while the player remembers. Keeping the clues separate from the dialogue solved two problems at once. A rewind can reset the conversation without losing evidence, and a dialogue response cannot change the correct track.
 
 ## Accomplishments
 
@@ -40,11 +40,11 @@ Test with players who use only the keypad, measure how quickly characters yield 
 
 ## Development disclosure
 
-OpenAI ChatGPT/Codex assisted with concept development, implementation, tests, documentation and presentation materials. The browser preview demonstrates local gameplay. Live phone and model verification are pending.
+OpenAI ChatGPT/Codex assisted with concept development, implementation, tests, documentation and presentation materials. The browser preview demonstrates local gameplay. Live phone verification is pending.
 
 ## Built with
 
-Python, FastAPI, WebSockets, Twilio Programmable Voice, ConversationRelay, OpenAI, JavaScript, Web Speech API, Docker, Railway.
+Python, FastAPI, WebSockets, Twilio Programmable Voice, ConversationRelay, TF-IDF, JavaScript, Web Speech API, Docker, Railway.
 
 ## Links
 

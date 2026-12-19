@@ -1,5 +1,4 @@
 import itertools
-import os
 import unittest
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
@@ -50,7 +49,6 @@ class TicketTests(unittest.TestCase):
 
 @patch.object(app, "base", "https://example.test")
 @patch.object(app, "auth", "offline-test")
-@patch.dict(os.environ, {"OPENAI_API_KEY":""})
 class PhoneTests(unittest.TestCase):
     def setUp(self):
         self.client = TestClient(app.app)

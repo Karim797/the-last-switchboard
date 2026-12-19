@@ -1,7 +1,6 @@
 import unittest
 import itertools
-import os
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
 from fastapi.testclient import TestClient
 from twilio.request_validator import RequestValidator
@@ -9,7 +8,7 @@ from starlette.websockets import WebSocketDisconnect
 import app
 from story import Story, COLORS, interpret, LINES
 import asyncio
-import httpx
+
 
 
 class Tests(unittest.TestCase):
@@ -60,7 +59,6 @@ class Tests(unittest.TestCase):
             self.assertEqual(list(a.receive_json()["clues"]), ["tower"])
             self.assertEqual(list(b.receive_json()["clues"]), ["carriage"])
 
-    @patch.dict(os.environ, {"OPENAI_API_KEY":""})
     @patch.object(app,"auth","test-only")
     @patch.object(app,"base","https://example.test")
     def test_phone(self):
@@ -83,11 +81,14 @@ class Tests(unittest.TestCase):
             with client.websocket_connect(path):
                 pass
 
-    @patch.dict(os.environ, {"OPENAI_API_KEY":"mock"})
-    def test_ai_and_timeout(self):
-        with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as post:
-            post.return_value = httpx.Response(200, request=httpx.Request("POST","https://example.org"),
-                json={"choices":[{"message":{"content":'{"action":"tower","aside":""}'}}]})
-            self.assertEqual(asyncio.run(interpret("Get the signalman", ""))[0],"tower")
-            post.side_effect=httpx.ReadTimeout("test")
-            self.assertEqual(asyncio.run(interpret("please connect the ledger",""))[0],"ledger")
+    def test_local_intents(self):
+        for query, expected in [('Get the signalman','tower'), ('help me','hint'),
+                                ('May I speak to Ellis','tower'), ('Can I speak to May','carriage'),('the night clerk please','ledger'),
+                                ('reverse time','rewind'),('do not choose blue','talk'),
+                                ('should I pick red','talk'),('connect the carriage','carriage')]:
+            self.assertEqual(asyncio.run(interpret(query, ""))[0],expected,query)
+
+    def test_local_characters(self):
+        replies = [asyncio.run(interpret("Are you scared?", "", line))[1] for line in [""]+LINES]
+        self.assertEqual(len(set(replies)),4)
+        self.assertIn("knocks twice",asyncio.run(interpret("How would you recognize May?", ""))[1])

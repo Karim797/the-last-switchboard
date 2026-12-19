@@ -2,8 +2,7 @@
 from dataclasses import dataclass, field
 import random
 import re
-import os
-import httpx
+from dialogue import classify, REPLIES
 
 LINES = ["carriage", "tower", "ledger"]
 COLORS = ["red", "blue", "green"]
@@ -57,38 +56,27 @@ def parse(text):
 
 
 async def interpret(text, scene, line=""):
-    fallback = parse(text)
-    key = os.getenv("OPENAI_API_KEY")
-    if text.lower().strip(" .!?") in ACTIONS or not key or text in KEYS:
-        return fallback, ""
-    prompt = (
-        f"You are {CAST[line][0]} at Blackwater station in 1936. {CAST[line][4]} "
-        "Map requests for May to carriage, Ellis to tower and Iris to ledger. "
-        "Never impersonate another speaker. "
-        "Classify the caller's request. Return JSON with action from " + ", ".join(ACTIONS) +
-        " and aside. Carriage means listen to passengers, tower means inspect signals, ledger means "
-        "read route records. Choose a color ONLY for an explicit routing command or a bare color. "
-        "During the final echo classify a named sound as whistle, bell or drum. Stay means leave Ada behind. "
-        "For questions, feelings, negations or uncertainty choose talk and write a warm, specific, "
-        "in-character English aside of at most 15 words. No facts about clues, results or actions. "
-        "Never claim to have connected a line. For other intents leave aside empty. State: " + scene)
-    try:
-        async with httpx.AsyncClient(timeout=2.8, trust_env=False) as client:
-            response = await client.post("https://api.openai.com/v1/chat/completions",
-                headers={"Authorization": "Bearer " + key},
-                json={"model": os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
-                      "response_format": {"type": "json_object"},
-                      "messages": [{"role":"system","content":prompt},
-                                   {"role":"user","content":text[:450]}]})
-            response.raise_for_status()
-            import json
-            result = json.loads(response.json()["choices"][0]["message"]["content"])
-            action = result["action"]
-            if action in ACTIONS and isinstance(result.get("aside"), str):
-                return action, result["aside"][:160] if action == "talk" else ""
-    except (httpx.HTTPError, ValueError, KeyError, IndexError, TypeError):
-        pass
-    return fallback, ""
+    words = text.lower().strip(" .!?")[:450]
+    if words in KEYS or words in ACTIONS:
+        return (words if words in ACTIONS else parse(words)), ""
+    words = re.sub(r"^may i ", "", words)
+    if re.fullmatch(r"(please )?(help|help me|i need help)", words):
+        return "hint", ""
+    if re.search(r"\b(connect|speak to|talk to|patch|put me through|call)\b", words) and not re.search(r"\b(not|don.t|dont|never)\b", words):
+        target = parse(words)
+        if target in LINES:
+            return target, ""
+    intent = classify(words)
+    if intent in REPLIES:
+        return "talk", REPLIES[intent][([""] + LINES).index(line)]
+    if re.search(r"\b(no|not|never|don.t|dont|instead|maybe|or|unsure)\b", words):
+        return "talk", "Take your time. Tell me just one choice."
+    action = parse(words)
+    if action in COLORS + SOUNDS + ["stay", "restart"] and re.match(r"(why|what|how|is|should|would|could|if)\b", words):
+        return "talk", "I need a definite choice before I move the points."
+    if action == "talk" and intent:
+        action = intent
+    return action, ""
 
 
 @dataclass

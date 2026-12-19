@@ -12,7 +12,7 @@ from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect, HTTPExcept
 from fastapi.responses import FileResponse, Response
 from twilio.request_validator import RequestValidator
 from memory import encode, decode, recap
-from story import CAST, Story, OPENING, interpret, KEYS, parse
+from story import CAST, Story, OPENING, interpret, KEYS
 
 app = FastAPI(docs_url=None, redoc_url=None)
 domain = os.getenv("RAILWAY_PUBLIC_DOMAIN")
@@ -117,10 +117,8 @@ async def handle(ws, phone, key=None, previous=None):
             return await deliver(recap(game))
         if keypad:
             action, aside = KEYS.get(text, "hint"), ""
-        elif phone:
-            action, aside = await interpret(text, game.phase + ": " + game.guide(), game.plugged)
         else:
-            action, aside = parse(text), ""
+            action, aside = await interpret(text, game.phase + ": " + game.guide(), game.plugged)
         reply = game.advance(action, aside)
         if action == "restart" and key is not None:
             calls.pop(key, None)
