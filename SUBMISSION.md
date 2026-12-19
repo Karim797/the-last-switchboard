@@ -8,13 +8,13 @@ Every minute she forgets you. Every call gives you another chance to bring her s
 Call Blackwater station in 1936. Ada, the night operator, has one working patch cord and a train missing at midnight. Listen to the carriage, decode the signal tower and check the route ledger across separate loops. Your memory is the only bridge between them. Interrupt Ada with your voice or use the telephone keys to rewind. The right route saves May. Now the keypad changes meaning. Recall the first sound to rescue Ada too, or leave her at the switchboard to answer the next call.
 
 **How it works**  
-ConversationRelay turns a normal phone into the control surface. Speech lets you speak to Ada as a person. The keypad works even when you cannot pronounce a place name. A language model interprets requests and improvises short character replies. The game engine independently checks every route against that call's shuffled clues. A separate practice page teaches the controls using a notebook.
+ConversationRelay turns a normal phone into the control surface. Ada patches you through to May, Ellis and Iris. Each has a voice, a role and one piece of the puzzle. A ten-digit return ticket carries your game between calls and browsers. The keypad works even when you cannot pronounce a place name. A language model interprets requests and improvises short character replies. The game engine independently checks every route against that call's shuffled clues. A separate practice page teaches the controls using a notebook.
 
 **Build disclosure**  
 Development used OpenAI ChatGPT/Codex for concept development, implementation, documentation and automated tests. Describe your own changes and actual live test results here before submission. Check eligibility and ownership requirements before publishing.
 
 ## Judge instructions
-Call the submitted number. Ask for the carriage and remember the sound. Press 0 after each clue. Ask for the tower to identify the landmark, then the ledger to identify the color. Rewind and say that color. When Ada asks for the first sound, say whistle, bell or drum, or press 0 to leave her at the station. Press 7 to repeat, 8 for help or 9 for a new game.
+Call the submitted number. Ask for the carriage and remember the sound. Press 0 after each clue. Ask for the tower to identify the landmark, then the ledger to identify the color. Rewind and say that color. When Ada asks for the first sound, say whistle, bell or drum, or press 0 to leave her at the station. Try hanging up after a clue and redialing from the same number. For a portable save, press star to hear your ticket, then hash and the ten digits on another call. Press 7 to repeat, 8 for help or 9 for a new game.
 
 ## Record in English, aim for 2:30
 - 0:00–0:12. Show the actual call. “This operator has been stuck at 11:59 for thirty years. I'm going to get her to 12:01.”

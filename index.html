@@ -18,6 +18,9 @@ button:hover,button:focus-visible{background:#365653}button:disabled{opacity:.55
 #steps{display:flex;gap:8px;margin:18px 0}#steps span{flex:1;border-top:3px solid #56726a;padding-top:6px;font:14px monospace;color:#bccdc6}
 #steps .current{color:#f3c278;border-color:#f3c278}#steps .done{color:#a2e3c4;border-color:#a2e3c4}
 #result{font:italic 25px Georgia;color:#edbd73;margin-top:14px}#mic{color:#a2e3c4}#tip{display:block;margin:10px 0;color:#bed2ca;font-size:14px}
+#save{padding:16px 20px;border:1px dashed #9d9779;border-radius:14px;margin-bottom:18px}
+#code{font:20px monospace;letter-spacing:2px}#resume{margin-top:10px;color:#edbd73;width:100%}
+#saved{margin-top:10px}#speaker{color:#edbd73}#pad button small{display:block;font:12px system-ui;letter-spacing:0;color:#afc4bd}
 </style>
 <main>
 <header><small>BLACKWATER &nbsp; / &nbsp; NIGHT SERVICE</small><span id="status">Connecting…</span></header>
@@ -25,28 +28,52 @@ button:hover,button:focus-visible{background:#365653}button:disabled{opacity:.55
 <p>One minute. Three lines. Bring May’s train home before the clock can steal it again.</p>
 <div id="steps"><span>01 Listen</span><span>02 Route</span><span>03 Echo</span></div>
 <section><article><div id="result"></div>
-<div class="row"><small>ADA • OPERATOR</small><time id="clock">11:59 PM</time><button id="sound">Enable voice</button></div>
+<div class="row"><small id="speaker">ADA • OPERATOR</small><time id="clock">11:59 PM</time><button id="sound">Enable voice</button></div>
 <div id="reply" aria-live="polite">Connecting to the station…</div>
 <nav id="pad"></nav>
-<div id="tip" role="status"></div><form><button id="mic" type="button" hidden>Speak</button><input id="words" maxlength="450" placeholder="Speak to Ada in writing…" aria-label="Message to Ada" required><button>Send</button></form>
+<div id="tip" role="status"></div><form><button id="mic" type="button" hidden>Speak</button><input id="words" maxlength="450" placeholder="Type a command…" aria-label="Message to the current speaker" required><button>Send</button></form>
 <footer>Use keys 0–9 or type a command. Rewind after each clue. Your notes survive.</footer>
 </article>
-<div><aside><small id="loop">LOOP 01</small><h2>Caller’s notebook</h2>
+<div><div id="save">
+<div class="row"><small>RETURN TICKET</small><strong id="code">—</strong></div>
+<form id="restore"><input type="text" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" aria-label="Ten-digit return ticket" placeholder="10-digit ticket" required><button>Restore</button></form>
+<button id="resume" hidden>Continue saved game</button>
+<footer id="saved">Keep the code to play on another device. On the phone, press # then enter the digits.</footer>
+</div><aside><small id="loop">LOOP 01</small><h2>Caller’s notebook</h2>
 <div><b>01 / CARRIAGE · SOUND</b><span>Waiting for May…</span></div>
 <div><b>02 / TOWER · LANDMARK</b><span>Signal key missing</span></div>
 <div><b>03 / LEDGER · TRACK</b><span>Route book closed</span></div>
 </aside><footer><details><summary>Call transcript</summary><div id="history"></div></details></footer></div></section>
-<footer>Practice line • Browser speech recognition may send audio to your browser provider • The clock advances on rewind. Reload to start a fresh call.</footer>
+<footer>Practice line • Browser speech recognition may send audio to your browser provider • The clock advances on rewind. Press 9 for a fresh mystery.</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
 const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/practice');
 let voice=false;
+let speaker='Ada',language='en-US',firstFrame=true;
+const storageKey='blackwater.ticket.v1';
+let savedCode;
+try {savedCode=localStorage.getItem(storageKey)} catch {}
+function restoreTicket(code){
+ if(!/^[0-9]{10}$/.test(code))return;
+ send(code);
+}
+el('restore').onsubmit=event=>{
+ event.preventDefault();
+ restoreTicket(el('restore').querySelector('input').value);
+};
+el('resume').onclick=()=>restoreTicket(savedCode);
 function speak(){
  if(!voice)return;
  speechSynthesis.cancel();
  const line=new SpeechSynthesisUtterance(el('reply').textContent);
- line.lang='en-GB';line.rate=.96;speechSynthesis.speak(line);
+ line.lang=language;
+ const voices=speechSynthesis.getVoices();
+ const match=voices.find(item=>item.lang.replace('_','-')===language);
+ if(match)line.voice=match;
+ const settings={Ada:[.96,1],May:[1.05,1.23],Ellis:[.91,.76],Iris:[.89,1.08]};
+ [line.rate,line.pitch]=settings[speaker];
+ speechSynthesis.speak(line);
 }
 el('sound').disabled=!('speechSynthesis' in window);
 el('sound').onclick=()=>{
@@ -111,7 +138,13 @@ function layout(phase){
  const btn=document.createElement('button'),digit=String((i+1)%10);
  const n=document.createElement('em');n.textContent=digit;
  if(i===9)btn.id='rewind';
- btn.dataset.digit=digit;btn.append(n,name);btn.onclick=()=>send(digit,true);el('pad').append(btn);
+ btn.dataset.digit=digit;btn.append(n,name);
+ if(i<3 && phase!=='echo'){
+  const person=document.createElement('small');
+  person.textContent=['May','Ellis','Iris'][i];
+  btn.append(person);
+ }
+ btn.onclick=()=>send(digit,true);el('pad').append(btn);
 });
 }
 document.addEventListener('keydown',event=>{
@@ -121,6 +154,18 @@ document.addEventListener('keydown',event=>{
 document.querySelector('form').onsubmit=e=>{e.preventDefault();send(el('words').value);el('words').value=''};
 ws.onmessage=e=>{
  const data=JSON.parse(e.data);
+ speaker=data.speaker;
+ language=data.language;
+ el('speaker').textContent=(speaker+' • '+data.role).toUpperCase();
+ el('code').textContent=data.ticket;
+ if(firstFrame){
+  el('resume').hidden=!savedCode;
+ }else if(!data.reply.startsWith("That ticket")){
+  if(data.reply.startsWith('Blackwater station,'))el('history').replaceChildren();
+  el('resume').hidden=true;
+  try{localStorage.setItem(storageKey,data.ticket)}catch{}
+ }
+ firstFrame=false;
  el('reply').textContent=data.reply;el('loop').textContent='LOOP '+String(data.loop).padStart(2,'0');
  const stage=['listen','route','echo','ending'].indexOf(data.phase);
  document.querySelectorAll('#steps span').forEach((item,i)=>item.className=i<stage?'done':i===stage?'current':'');
@@ -130,7 +175,7 @@ ws.onmessage=e=>{
  if(data.won || data.reply.startsWith('Blackwater.'))chime(data.won);
  el('status').textContent=data.won?'May is home':data.phase==='echo'?'One last choice':data.phase==='route'?'Choose the track':data.plugged?'Connected · '+data.plugged:'Line open';
  document.querySelectorAll('aside span').forEach((s,i)=>s.textContent=data.clues[['carriage','tower','ledger'][i]]||'Awaiting connection…');
- log('Ada · '+data.reply);speak();
+ log(speaker+' · '+data.reply);speak();
 };
 ws.onclose=()=>{el('status').textContent='Line closed · reload to reconnect';document.querySelectorAll('button,input').forEach(b=>b.disabled=true)};
 </script></html>

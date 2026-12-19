@@ -14,7 +14,15 @@ Use Python 3.12. In PowerShell open the extracted project directory and run:
     .\.venv\Scripts\python.exe -m uvicorn app:app --no-access-log
 
 On macOS/Linux use python3.12 -m venv .venv and replace the Windows Python path with .venv/bin/python.
-Open http://127.0.0.1:8000 and click Enable voice for browser speech synthesis if available. Practice accepts typed commands, keypad digits and push-to-talk in supported browsers. Browser speech recognition may use the browser provider’s servers. Practice uses local rules and a separate puzzle per tab. Twilio handles the telephone experience. Browser and telephone games are independent.
+Open http://127.0.0.1:8000 and click Enable voice for browser speech synthesis if available. Practice accepts typed commands, keypad digits and push-to-talk in supported browsers. Browser speech recognition may use the browser provider’s servers. Practice uses local rules and a separate puzzle per tab. Twilio handles the telephone experience. Each session starts independently unless you restore a ticket.
+
+## Four voices, one switchboard
+Ada runs the board. Call May in the carriage, Ellis in the tower or Iris at the ledger by name or digit. Ask “Who are you?” while patched in. Seven repeats the actual clue. Zero returns to Ada before the final choice. The phone uses per-token language selection with four Google voice configurations. Browser voices depend on the installed speech engine and use different pitch and speed profiles.
+
+## Return tickets and redial
+On the phone, press * to hear a ten-digit game ticket. On another call, press # and enter ten digits. Press # again to cancel entry. The browser shows the same ticket format and offers Continue saved game on reload using local storage. Tickets work across channels and deploys. Each represents a snapshot, so use the latest ticket. They contain only puzzle state, with a transcription check digit. Counters saturate at 99 on restore. A ticket grants no account access.
+
+Signed inbound calls with a usable caller ID automatically resume the last game on that number for up to 24 hours of inactivity. Shared numbers share game progress. The process keeps a bounded cache of keyed identifiers and game tickets. Hidden numbers require a ticket. Restarting the service clears automatic redial memory. Press 9 to clear the current number's checkpoint and start again. The game does not store audio or transcripts in checkpoints.
 
 ## Solve one run
 1. Press 1 (carriage). Write down the sound. Press 0 to rewind.

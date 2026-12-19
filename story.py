@@ -9,10 +9,25 @@ LINES = ["carriage", "tower", "ledger"]
 COLORS = ["red", "blue", "green"]
 SOUNDS = ["whistle", "bell", "drum"]
 PLACES = ["pier", "mill", "orchard"]
+# Operator, passenger, signalman and clerk each have a separate voice and knowledge boundary.
+CAST = {
+    "": ("Ada", "Operator", "en-US", "en-US-Standard-C",
+         "You run the switchboard. May is your sister. Protective, haunted, quietly hopeful.",
+         "I'm Ada. Every midnight I lose my sister. Every minute you give me another chance."),
+    "carriage": ("May", "Passenger", "en-GB", "en-GB-Standard-A",
+                 "You are Ada's younger sister on the train. Speak in short, breathless images. You know only the sound.",
+                 "It's May. Ada stitched my name into my coat. She always said I'd get lost."),
+    "tower": ("Ellis", "Signalman", "en-AU", "en-AU-Standard-B",
+              "You are a precise signalman who knows only the landmark key. Speak like a clipped radio operator.",
+              "Ellis here. Thirty winters in this tower. I can read the fog by ear."),
+    "ledger": ("Iris", "Night clerk", "en-IN", "en-IN-Standard-D",
+               "You are a meticulous clerk with a dry wit. You know only the ledger routes.",
+               "Iris, night clerk. Two sisters booked tickets. Only one name appears in my ledger.")
+}
 FINAL = ("May is safe, but my clock is stuck. Speak the first sound to bring me through. "
          "Whistle, one. Bell, two. Drum, three. Or press zero to let me stay.")
 OPENING = ("Blackwater station, eleven fifty-nine. I'm Ada. My sister's train vanishes at midnight. "
-           "One line before the clock resets. Say carriage, tower, or ledger. Or press one, two, or three.")
+           "May in the carriage, one. Ellis in the tower, two. Iris at the ledger, three. Star saves. Hash restores.")
 ACTIONS = LINES + COLORS + SOUNDS + ["stay"] + ["rewind", "repeat", "hint", "talk", "restart"]
 KEYS = dict(zip("1234560789", LINES + COLORS + ["rewind", "repeat", "hint", "restart"]))
 
@@ -21,7 +36,10 @@ def parse(text):
     words = re.sub(r"[^a-z0-9 ]", " ", text.lower()).strip()
     if words in KEYS:
         return KEYS[words]
+    if re.search(r"\b(who are you|your name|tell me about yourself|how are you|what do you remember)\b", words):
+        return "talk"
     for pattern, action in [
+        ("may|mae", "carriage"), ("ellis|alice", "tower"), ("iris", "ledger"),
         ("start over|new game|restart", "restart"),
         ("repeat|pardon|say that again|again", "repeat"),
         ("let .*stay|leave ada|stay|leave her", "stay"),
@@ -38,13 +56,15 @@ def parse(text):
     return "talk"
 
 
-async def interpret(text, scene):
+async def interpret(text, scene, line=""):
     fallback = parse(text)
     key = os.getenv("OPENAI_API_KEY")
     if text.lower().strip(" .!?") in ACTIONS or not key or text in KEYS:
         return fallback, ""
     prompt = (
-        "You are Ada at Blackwater station in 1936. Your sister May is on the missing train. "
+        f"You are {CAST[line][0]} at Blackwater station in 1936. {CAST[line][4]} "
+        "Map requests for May to carriage, Ellis to tower and Iris to ledger. "
+        "Never impersonate another speaker. "
         "Classify the caller's request. Return JSON with action from " + ", ".join(ACTIONS) +
         " and aside. Carriage means listen to passengers, tower means inspect signals, ledger means "
         "read route records. Choose a color ONLY for an explicit routing command or a bare color. "
@@ -102,7 +122,7 @@ class Story:
         if self.routed:
             return FINAL
         if self.plugged:
-            return "Press zero to rewind, or seven to hear that clue again."
+            return "Zero to rewind. Seven repeats the clue."
         missing = [f"{name}, {i}" for i, name in enumerate(LINES, 1) if name not in self.clues]
         if missing:
             return "Try " + " or ".join(missing) + "."
@@ -114,10 +134,10 @@ class Story:
         # A second permutation prevents a fixed sound-to-landmark shortcut.
         order = self.landmarks
         return {
-            "carriage": f"May's tapping on the glass. Behind her I hear {sound[self.target]}. Remember the sound.",
-            "tower": "The signal key reads: " + ". ".join(
+            "carriage": f"Ada? It's May. I'm tapping on the glass. I hear {sound[self.target]}. Remember the sound.",
+            "tower": "Ellis, signal tower. Copy this key: " + ". ".join(
                 f"{s} at the {order[i]}" for i, s in enumerate(sound)) + ".",
-            "ledger": "The night routes: " + ". ".join(
+            "ledger": "Iris speaking. Night routes: " + ". ".join(
                 f"{place} takes {self.routes[locations.index(place)]}" for place in locations) + "."
         }
 
@@ -153,9 +173,13 @@ class Story:
         if action == "restart":
             self.__init__()
         elif action == "repeat":
+            if self.plugged:
+                self.last = self.clues[self.plugged] + " " + self.guide()
             return self.last
         elif self.won:
             return self.last
+        elif action == "talk":
+            self.last = (aside or CAST[self.plugged][5]) + " " + self.guide()
         elif self.routed:
             self.last = self.resolve_echo(action)
         elif action == "rewind":
@@ -183,7 +207,7 @@ class Story:
                 self.loop += 1
                 self.last = "Empty rails. The clock slipped back. " + self.guide()
         elif self.plugged:
-            self.last = (aside or "The line's still buzzing.") + " " + self.clues[self.plugged] + " " + self.guide()
+            self.last = "Only one patch per minute. " + self.guide()
         else:
-            self.last = (aside or "I stitched May's name into her coat. I promised I'd find her.") + " " + self.guide()
+            self.last = self.guide()
         return self.last
