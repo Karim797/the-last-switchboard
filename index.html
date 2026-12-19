@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Switchboard • Blackwater</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#203b36,#0d1e20 70%);color:#f4ebd3;font:16px/1.5 system-ui;min-height:100vh}
+main{width:min(980px,92%);margin:auto;padding:34px 0}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,label,time{font: bold 12px monospace;letter-spacing:2px;color:#edbd73}h1{font:normal clamp(38px,6vw,74px)/1.05 Georgia;margin:30px 0 12px}p{color:#bccdc6;margin:8px 0 24px}
+section{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}article,aside{border:1px solid #51635c;border-radius:18px;padding:24px;background:#13292b}
+aside{background:#efe4c9;color:#263637;transform:rotate(.6deg);align-self:start}aside small{color:#88532f}
+h2{font:normal 32px Georgia;margin:8px 0 20px}aside div{border-top:1px solid #c0b599;padding:16px 0;font:18px/1.45 Georgia}
+b{display:block;letter-spacing:2px;font: bold 12px monospace;color:#86552d;margin-bottom:7px}
+#reply{font:23px/1.37 Georgia;min-height:152px;margin:16px 0}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button,input{border:1px solid #566d68;background:#203b3b;color:inherit;font:inherit;padding:11px;border-radius:10px;cursor:pointer}
+button:hover,button:focus-visible{background:#365653}button:disabled{opacity:.55}button em{display:block;font:20px Georgia;color:#ecc288}button{font-size:14px}
+#rewind{grid-column:1/-1;color:#172c2c;background:#e8b772;font-weight:700}form{display:flex;gap:8px;margin-top:14px}input{min-width:0;width:100%;cursor:text;background:#0e2022}
+#status{color:#a2e3c4}footer{font-size:13px;color:#afc4bd;margin-top:20px}#history{max-height:225px;overflow:auto;font-size:14px}#history p{margin:12px 0}summary{cursor:pointer}
+@media(max-width:730px){section{grid-template-columns:1fr}article,aside{padding:17px}main{padding:18px 0}#reply{min-height:0}button{padding:10px 6px}}
+</style>
+<main>
+<header><small>BLACKWATER &nbsp; / &nbsp; NIGHT SERVICE</small><span id="status">Connecting…</span></header>
+<h1>The Last Switchboard</h1>
+<p>One minute. Three lines. Bring May’s train home before the clock can steal it again.</p>
+<section><article>
+<div class="row"><small>ADA • OPERATOR</small><time id="clock">11:59 PM</time><button id="sound">Enable voice</button></div>
+<div id="reply" aria-live="polite">Connecting to the station…</div>
+<nav id="pad"></nav>
+<form><input id="words" maxlength="450" placeholder="Speak to Ada in writing…" aria-label="Message to Ada" required><button>Send</button></form>
+<footer>Use the keypad or type. Each line costs one loop. Rewind after listening. Your notes survive.</footer>
+</article>
+<div><aside><small id="loop">LOOP 01</small><h2>Caller’s notebook</h2>
+<div><b>01 / CARRIAGE · SOUND</b><span>Waiting for May…</span></div>
+<div><b>02 / TOWER · LANDMARK</b><span>Signal key missing</span></div>
+<div><b>03 / LEDGER · TRACK</b><span>Route book closed</span></div>
+</aside><footer><details><summary>Call transcript</summary><div id="history"></div></details></footer></div></section>
+<footer>Practice line • Fictional radio drama • The clock advances on rewind. Reload to start a fresh call.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/practice');
+let voice=false;
+function speak(){
+ if(!voice)return;
+ speechSynthesis.cancel();
+ const line=new SpeechSynthesisUtterance(el('reply').textContent);
+ line.lang='en-GB';line.rate=.96;speechSynthesis.speak(line);
+}
+el('sound').disabled=!('speechSynthesis' in window);
+el('sound').onclick=()=>{
+ voice=!voice;el('sound').textContent=voice?'Mute voice':'Enable voice';
+ if(voice)speak();else speechSynthesis.cancel();
+};
+function log(text){
+ const p=document.createElement('p');p.textContent=text;el('history').prepend(p);
+}
+function send(text,key=false){
+ if(ws.readyState!==1)return;
+ if(voice)speechSynthesis.cancel();
+ log('You · '+text);
+ ws.send(JSON.stringify(key?{type:'dtmf',digit:text}:{type:'prompt',voicePrompt:text,last:true}));
+}
+['Carriage','Tower','Ledger','Red','Blue','Green','Repeat','Hint','New game','Rewind the clock'].forEach((name,i)=>{
+ const btn=document.createElement('button'),digit=String((i+1)%10);
+ const n=document.createElement('em');n.textContent=digit;
+ if(i===9)btn.id='rewind';
+ btn.append(n,name);btn.onclick=()=>send(digit,true);el('pad').append(btn);
+});
+document.querySelector('form').onsubmit=e=>{e.preventDefault();send(el('words').value);el('words').value=''};
+ws.onmessage=e=>{
+ const data=JSON.parse(e.data);
+ el('reply').textContent=data.reply;el('loop').textContent='LOOP '+String(data.loop).padStart(2,'0');
+ el('clock').textContent=data.won?'12:01 AM':'11:59 PM';
+ el('status').textContent=data.won?'May is home':data.plugged?'Connected · '+data.plugged:'Line open';
+ document.querySelectorAll('aside span').forEach((s,i)=>s.textContent=data.clues[['carriage','tower','ledger'][i]]||'Awaiting connection…');
+ log('Ada · '+data.reply);speak();
+};
+ws.onclose=()=>{el('status').textContent='Line closed · reload to reconnect';document.querySelectorAll('button,input').forEach(b=>b.disabled=true)};
+</script></html>
