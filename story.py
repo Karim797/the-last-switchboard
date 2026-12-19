@@ -62,15 +62,18 @@ async def interpret(text, scene, line=""):
     words = re.sub(r"^may i ", "", words)
     if re.fullmatch(r"(please )?(help|help me|i need help)", words):
         return "hint", ""
-    if re.search(r"\b(connect|speak to|talk to|patch|put me through|call)\b", words) and not re.search(r"\b(not|don.t|dont|never)\b", words):
+    if re.search(r"\b(no|not|never|don.t|dont|instead|maybe|or|unsure)\b", words) and words != "you are not alone":
+        return "talk", "Take your time. Tell me just one choice."
+    if re.search(r"\b(operator|ada)\b", words) and re.search(r"\b(connect|talk to|speak to|return to|back to|patch|put me through)\b", words) and "signal operator" not in words:
+        # In the final choice, rewind means leaving Ada. Never infer that here.
+        return ("rewind" if line else "talk"), ""
+    if re.search(r"\b(connect|speak to|talk to|patch|put me through|call)\b", words):
         target = parse(words)
         if target in LINES:
             return target, ""
     intent = classify(words)
     if intent in REPLIES:
         return "talk", REPLIES[intent][([""] + LINES).index(line)]
-    if re.search(r"\b(no|not|never|don.t|dont|instead|maybe|or|unsure)\b", words):
-        return "talk", "Take your time. Tell me just one choice."
     action = parse(words)
     if action in COLORS + SOUNDS + ["stay", "restart"] and re.match(r"(why|what|how|is|should|would|could|if)\b", words):
         return "talk", "I need a definite choice before I move the points."

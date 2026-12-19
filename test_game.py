@@ -92,3 +92,15 @@ class Tests(unittest.TestCase):
         replies = [asyncio.run(interpret("Are you scared?", "", line))[1] for line in [""]+LINES]
         self.assertEqual(len(set(replies)),4)
         self.assertIn("knocks twice",asyncio.run(interpret("How would you recognize May?", ""))[1])
+
+    def test_conversational_routes(self):
+        for phrase, expected in [
+            ('May I talk to the operator?', 'rewind'), ('connect me to Ada','rewind'),
+            ('connect me to the signal operator','tower'), ('May I talk to Iris?', 'ledger'),
+            ('get me the clerk','ledger'), ('could you put me through to May','carriage'),
+            ('can we rewind','rewind'), ('what do I do next','hint'),
+            ('please connect me to May or Ellis','talk'), ('don’t send me to May','talk'),
+            ('I would like to pick the blue track','blue'), ('I think it was the bell','bell'),
+            ('can you repeat the last clue','repeat')]:
+            self.assertEqual(asyncio.run(interpret(phrase,'listen','ledger'))[0],expected,phrase)
+        self.assertEqual(asyncio.run(interpret('connect me to Ada','echo'))[0],'talk')

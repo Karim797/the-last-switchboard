@@ -21,12 +21,64 @@ button:hover,button:focus-visible{background:#365653}button:disabled{opacity:.55
 #save{padding:16px 20px;border:1px dashed #9d9779;border-radius:14px;margin-bottom:18px}
 #code{font:20px monospace;letter-spacing:2px}#resume{margin-top:10px;color:#edbd73;width:100%}
 #saved{margin-top:10px}#speaker{color:#edbd73}#pad button small{display:block;font:12px system-ui;letter-spacing:0;color:#afc4bd}
+
+body{background:radial-gradient(ellipse at 50% 0,#203d48,#09161f 80%);color:#fff0d5;font-family:Arial,sans-serif}
+main{max-width:1020px;padding:18px 0}
+header{font:12px monospace;letter-spacing:1px;padding-bottom:10px;border-bottom:1px solid #bd9963}
+#status:before{content:"● ";color:#8ce2b2}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:21px 0 17px;border-bottom:1px solid #947347}
+.hero svg{position:absolute;right:0;bottom:0;height:100%;z-index:-1}
+h1{font:normal clamp(36px,5vw,60px)/1.05 Georgia,serif;letter-spacing:-2px;margin:0 0 10px;text-shadow:0 2px 12px #09161f}
+h1 i{color:#ffcf88}.hero p{margin:0;color:#d6e3de;font:16px Georgia,serif}
+#steps{margin:14px 0;gap:5px}#steps span{font:12px monospace;letter-spacing:1.6px;text-transform:uppercase;border-width:2px}
+section{grid-template-columns:minmax(0,1.44fr) minmax(0,1fr);gap:18px}
+article,#save{background:linear-gradient(145deg,#1e3843,#10232e);border:1px solid #957a53;border-radius:9px;box-shadow:inset 0 0 0 4px #10232e,0 10px 25px #0003;padding:18px 21px}
+article{align-self:start}
+#reply{font:21px/1.35 Georgia,serif;min-height:114px;margin:13px 0;color:#fff2d9}
+#result:empty{display:none}#result{margin:0 0 14px}
+time{font: bold 17px monospace;letter-spacing:1px;color:#ffce80}
+button,input{border-radius:5px;border-color:#526975;background:#11252e;font:14px Arial,sans-serif}
+button{background:linear-gradient(#34515d,#223c48);box-shadow:0 3px 0 #08151e,inset 0 1px #ffffff19}
+button:hover,button:focus-visible{background:#40616b;outline:2px solid #ffcc7f}
+button:active{transform:translateY(2px)}#sound{padding:8px 11px;color:#a9ead6}
+nav{gap:9px}
+#pad button{display:grid;grid-template-columns:30px 1fr;align-items:center;text-align:left;column-gap:10px;padding:9px 12px;min-height:47px;font-weight:bold}
+#pad button em{grid-row:1/3;height:29px;width:29px;text-align:center;border-radius:50%;border:1px solid #ac9166;background:#0d202a;font:17px/27px Georgia,serif;color:#ffdc9f}
+#pad button small{color:#c6e3df;font:13px Arial}
+#pad [data-digit="4"]{border-left:4px solid #fd8272}
+#pad [data-digit="5"]{border-left:4px solid #78c6ff}
+#pad [data-digit="6"]{border-left:4px solid #8bd49a}
+#pad #rewind{display:flex;justify-content:center;background:linear-gradient(#ffd795,#dca65b);color:#18242a;letter-spacing:.3px}
+#pad #rewind em{color:#fff3cf;background:#24333b}
+#pad #rewind:hover{background:#ffe0a8}
+section>div{display:flex;flex-direction:column;min-width:0}
+aside{order:-1;width:100%;border-radius:4px;transform:none;background:linear-gradient(115deg,#fff2d4,#e7d5b1);border:0;border-top:5px double #ae784e;padding:20px 23px 13px;box-shadow:0 8px 16px #0004}
+aside div{padding:13px 0;font:17px/1.32 Georgia,serif;border-color:#bda980}
+aside small{float:right;border:1px solid #954226;padding:4px;color:#954226;transform:rotate(-4deg);letter-spacing:1px}
+h2{font:italic 28px Georgia,serif;margin:0 0 15px}
+aside b{font: bold 11px monospace;letter-spacing:1.3px;color:#84452a}
+#save{margin:15px 0 0;border-style:dashed;padding:16px}
+#code{color:#ffdb9b;font-size:18px}footer{margin-top:13px;color:#bdcdd2}
+@media(max-width:940px){.hero svg{right:-60px;opacity:.58}.hero p{max-width:54%}#pad button{padding:8px 5px;column-gap:4px}article,aside{padding:14px}h2{font-size:23px}}
+@media(max-width:760px){section{grid-template-columns:1fr}main{width:94%;padding-top:12px}.hero{padding:12px 0 76px}.hero svg{height:80px;right:0;opacity:1}.hero p{max-width:100%;font-size:14px}header small,header{font-size:10px;letter-spacing:.4px}#reply{font-size:18px;min-height:0}.row{gap:6px}#speaker{font-size:11px;letter-spacing:.5px}time{font-size:14px}#sound{font-size:12px;padding:9px 6px}#steps span{letter-spacing:.5px}nav{gap:7px}#pad button{display:flex;flex-direction:column;gap:3px;font-size:13px;justify-content:center}#pad #rewind{flex-direction:row;gap:10px}#pad button em{width:25px;height:25px;line-height:23px;font-size:15px}h1{letter-spacing:-1px}}
 </style>
 <main>
-<header><small>BLACKWATER &nbsp; / &nbsp; NIGHT SERVICE</small><span id="status">Connecting…</span></header>
-<h1>The Last Switchboard</h1>
-<p>One minute. Three lines. Bring May’s train home before the clock can steal it again.</p>
-<div id="steps"><span>01 Listen</span><span>02 Route</span><span>03 Echo</span></div>
+<header><small>BLACKWATER • 1936 / PRACTICE</small><span id="status">Connecting…</span></header>
+<div class="hero"><h1>The Last <i>Switchboard</i></h1>
+<p>One minute. Three lines. Bring May’s train home before midnight.</p>
+<svg viewBox="0 0 430 120" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="sky"><stop stop-color="#162e39" stop-opacity="0"/><stop offset="1" stop-color="#44636c"/></linearGradient>
+<path id="fir" d="M0 0l-6 15h3l-7 13h5l-8 15H13L5 28h5L3 15h3Z"/></defs>
+<path fill="url(#sky)" d="M0 0h430v120H0z"/><circle cx="305" cy="51" r="41" fill="#ffdc99"/>
+<path fill="#2b4853" d="M42 95L155 39l44 24 45-26 62 38 73-47 51 29v57H42Z"/>
+<path fill="#172e39" d="M18 106L135 60l64 19 53-14 52 19 126-38v65H18z"/>
+<g fill="#0b1c27"><use href="#fir" transform="translate(98 57.699999999999996) scale(1.1)"/><use href="#fir" transform="translate(120 36.2) scale(1.6)"/><use href="#fir" transform="translate(137 62) scale(1)"/><use href="#fir" transform="translate(374 40.5) scale(1.5)"/><use href="#fir" transform="translate(397 19) scale(2)"/><use href="#fir" transform="translate(421 44.800000000000004) scale(1.4)"/></g>
+<path fill="#9eb0aa" opacity=".55" d="M174 73q0-17 32-17q14-13 45-8q28-22 77-17q-26 15-56 17q-13 15-50 13q-19 3-48 12"/>
+<g fill="#081720" stroke="#d6ac73" stroke-width="1.3"><path d="M151 99l9-10h5V80h6l-3-10h13l-2 10h21v-8h-4v-4h31v4h-3v27Z"/>
+<path d="M229 99V76h164v23Z"/><path d="M224 74h173M274 76v23m54-23v23"/>
+<circle cx="174" cy="98" r="6"/><circle cx="190" cy="98" r="6"/><circle cx="211" cy="98" r="6"/><circle cx="241" cy="98" r="6"/><circle cx="265" cy="98" r="6"/><circle cx="290" cy="98" r="6"/><circle cx="319" cy="98" r="6"/><circle cx="346" cy="98" r="6"/><circle cx="378" cy="98" r="6"/></g><path stroke="#ffcc79" stroke-width="6" stroke-dasharray="9 5" d="M235 84H388M204 78h14"/>
+<path fill="#ffde91" opacity=".42" d="M164 86L54 99v-23Z"/><circle fill="#ffefbb" cx="164" cy="86" r="3"/>
+<path stroke="#dda660" d="M33 105H430M62 109H430"/><path stroke="#091821" stroke-width="8" stroke-dasharray="13 6" d="M70 115H430"/></svg></div><div id="steps"><span>01 Listen</span><span>02 Route</span><span>03 Echo</span></div>
 <section><article><div id="result"></div>
 <div class="row"><small id="speaker">ADA • OPERATOR</small><time id="clock">11:59 PM</time><button id="sound">Enable voice</button></div>
 <div id="reply" aria-live="polite">Connecting to the station…</div>
