@@ -1,26 +1,58 @@
-# Devpost draft • The Last Switchboard
-Track 2 — The Voice-First NPC
+# The Last Switchboard
 
-**Tagline**  
-Every minute she forgets you. Every call gives you another chance to bring her sister home.
+**Track 2 · The Voice-First NPC**
 
-**What it does**  
-Call Blackwater station in 1936. Ada, the night operator, has one working patch cord and a train missing at midnight. Listen to the carriage, decode the signal tower and check the route ledger across separate loops. Your memory is the only bridge between them. Interrupt Ada with your voice or use the telephone keys to rewind. The right route saves May. Now the keypad changes meaning. Recall the first sound to rescue Ada too, or leave her at the switchboard to answer the next call.
+**Elevator pitch**
 
-**How it works**  
-ConversationRelay turns a normal phone into the control surface. Ada patches you through to May, Ellis and Iris. Each has a voice, a role and one piece of the puzzle. A ten-digit return ticket carries your game between calls and browsers. The keypad works even when you cannot pronounce a place name. A language model interprets requests and improvises short character replies. The game engine independently checks every route against that call's shuffled clues. A separate practice page teaches the controls using a notebook.
+At 11:59, a railway operator can connect one line before her sister’s train disappears. Rewind the minute, follow four voices and decide who makes it to 12:01.
 
-**Build disclosure**  
-Development used OpenAI ChatGPT/Codex for concept development, implementation, documentation and automated tests. Describe your own changes and actual live test results here before submission. Check eligibility and ownership requirements before publishing.
+## Inspiration
+
+What if hanging up were a move in a game? An old switchboard gives the player a reason to listen carefully. You can reach only one person before midnight, and the next time the operator answers, she may have forgotten you.
+
+## What it does
+
+Blackwater station, 1936. Ada is working the night shift. Her sister May is on a missing train. May can hear a sound through the carriage window. Ellis in the signal tower knows where it came from. Iris keeps the ledger that connects places to tracks.
+
+You choose whom to call first. Zero rewinds the minute. A whistle might mean the orchard in one game and the mill in another. When the train finally arrives, a second ticket turns up. The keys that once connected people now stand for sounds. Do you remember the first thing May told you?
+
+## How I built it
+
+The telephone path uses Twilio Programmable Voice and ConversationRelay. FastAPI validates the incoming webhook and issues a single-use WebSocket ticket. Spoken requests can go to GPT-4o mini for intent and short replies in character. The keypad goes straight to the game. Interruptions cancel pending model work.
+
+Python owns the shuffled evidence, checks the route and selects the ending. A ten-digit ticket encodes progress and includes a check digit. Callers with a usable caller ID can resume through a short-lived server cache. Browser practice uses the same story engine and a local command parser.
+
+## Challenges
+
+Ada needs to forget while the player remembers. Keeping the clues separate from the dialogue solved two problems at once. A rewind can reset the conversation without losing evidence, and an improvised line cannot change the correct track.
+
+## Accomplishments
+
+Three sounds and two independent permutations produce 108 puzzle layouts. Automated tests exercise the puzzle, save tickets, isolated sessions and simulated call handling. A browser playthrough survived a reload and reached 12:01 in four loops with zero misses.
+
+## What I learned
+
+A single button can tell a story. For most of the game, zero buys another attempt. At the end, pressing it means leaving Ada behind. That choice gives a familiar action a consequence the player can hear.
+
+## What's next
+
+Test with players who use only the keypad, measure how quickly characters yield when interrupted and tune the spoken clues for noisy calls.
+
+## Development disclosure
+
+OpenAI ChatGPT/Codex assisted with concept development, implementation, tests, documentation and presentation materials. The browser preview demonstrates local gameplay. Live phone and model verification are pending.
+
+## Built with
+
+Python, FastAPI, WebSockets, Twilio Programmable Voice, ConversationRelay, OpenAI, JavaScript, Web Speech API, Docker, Railway.
+
+## Links
+
+- Browser practice: https://switchboard-production-b56d65d8.up.railway.app/
+- Source: https://github.com/Karim797/the-last-switchboard
 
 ## Judge instructions
-Call the submitted number. Ask for the carriage and remember the sound. Press 0 after each clue. Ask for the tower to identify the landmark, then the ledger to identify the color. Rewind and say that color. When Ada asks for the first sound, say whistle, bell or drum, or press 0 to leave her at the station. Try hanging up after a clue and redialing from the same number. For a portable save, press star to hear your ticket, then hash and the ten digits on another call. Press 7 to repeat, 8 for help or 9 for a new game.
 
-## Record in English, aim for 2:30
-- 0:00–0:12. Show the actual call. “This operator has been stuck at 11:59 for thirty years. I'm going to get her to 12:01.”
-- 0:12–0:40. Let Ada answer. Ask about May, then interrupt to connect the carriage. Write the sound on paper.
-- 0:40–1:25. Press zero. Get the tower key and circle the matching landmark. Rewind, ask for the ledger, mark the track. Use the clues from this call, not the practice screen.
-- 1:25–1:55. Rewind and say the color. Reveal the second ticket, name the original sound and let the ending play.
-- 1:55–2:30. Show your handwritten chain and explain the voice/DTMF path, cancellation, randomized routes and model fallback. Show a new call with a different clue if time allows.
+Start with 9 for a new game. Reach May with 1 and remember the sound. Press 0 then 2 to find its landmark. Press 0 then 3 to find the matching track. Press 0 and choose red (4), blue (5) or green (6). Listen for the second ticket. Choose whistle (1), bell (2), drum (3) or leave Ada at the station (0). Use 7 to repeat and 8 for help.
 
-Before submitting, replace draft instructions with your own observations. Supply public repo URL, public YouTube link under three minutes, actual callable number with international prefix, testing instructions and description. Keep personal phone numbers, provider dashboards and secrets out of the recording. Use original materials. Test from an unrelated phone. No fabricated calls or performance figures.
+For a reproducible browser example, enter 1077201008 in the return ticket field and press Restore. Press 7 to hear May's clue again. Follow 0, 2, 0, 3, 0, 5, 1. The clock should reach 12:01. The same sequence may fail on a fresh layout.
