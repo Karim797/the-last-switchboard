@@ -13,6 +13,9 @@ ConversationRelay turns a normal phone into the control surface. Speech lets you
 **Build disclosure**  
 Development used OpenAI ChatGPT/Codex for concept development, implementation, documentation and automated tests. Describe your own changes and actual live test results here before submission. Check eligibility and ownership requirements before publishing.
 
+## Judge instructions
+Call the submitted number. Ask for the carriage and remember the sound. Press 0 after each clue. Ask for the tower to identify the landmark, then the ledger to identify the color. Rewind and say that color. Press 7 to repeat, 8 for help or 9 for a new game.
+
 ## Record in English, aim for 2:30
 - 0:00–0:12. Show the actual call. “This operator has been stuck at 11:59 for thirty years. I'm going to get her to 12:01.”
 - 0:12–0:40. Let Ada answer. Ask about May, then interrupt to connect the carriage. Write the sound on paper.

@@ -11,7 +11,8 @@ from twilio.request_validator import RequestValidator
 from story import Story, OPENING, interpret, KEYS, parse
 
 app = FastAPI(docs_url=None, redoc_url=None)
-base = (os.getenv("PUBLIC_URL") or os.getenv("RENDER_EXTERNAL_URL", "")).rstrip("/")
+domain = os.getenv("RAILWAY_PUBLIC_DOMAIN")
+base = (os.getenv("PUBLIC_URL") or (f"https://{domain}" if domain else "")).rstrip("/")
 auth = os.getenv("TWILIO_AUTH_TOKEN", "")
 tickets = {}
 

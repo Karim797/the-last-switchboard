@@ -1,4 +1,6 @@
 # The Last Switchboard
+[Play the browser rehearsal](https://switchboard-production-b56d65d8.up.railway.app)
+
 A telephone mystery for Twilio Voice AI • Track 2, The Voice-First NPC
 
 At 11:59 every night, Ada can patch just one line before midnight. Her sister May is on the train that disappears. You remember what Ada forgets. Follow a sound to a landmark to a track, then move the points to break the loop.
@@ -20,10 +22,9 @@ Open http://127.0.0.1:8000 and click Enable voice for browser speech synthesis i
 3. Press 3 (ledger). Match that landmark to the route color. Press 0.
 4. Choose 4 red, 5 blue or 6 green. Seven repeats, eight gives help, nine starts over. Wrong guesses rewind with clues retained. Revisit any line after rewinding. The clock is turn-based. Each connection lasts up to ten minutes.
 
-## Deploy on Render
-1. Push these files at the root of a public repository, including LICENSE. Never add tokens. Create a Render Web Service from the main branch using Docker, port 8000, one replica and one worker. The provided Render HTTPS address supports WebSockets. Free services can sleep, so open the page before testing an incoming call. Use a dedicated domain and avoid logging relay paths (short-lived tickets). In-memory state is intentionally scoped to one instance.
-2. Set runtime secrets in Render → Environment and deploy:
-   - PUBLIC_URL=https://your-actual-host (no path). Optional on Render when RENDER_EXTERNAL_URL is available.
+## Deploy on Railway
+1. Connect the main branch as a Docker service, generate a Railway domain targeting port 8000 and use one replica and one worker.
+2. Set secrets in Railway → Variables. PUBLIC_URL is optional with RAILWAY_PUBLIC_DOMAIN.
    - TWILIO_AUTH_TOKEN from the Twilio account that owns the number
    - OPENAI_API_KEY for AI dialogue on phone calls
    - OPENAI_MODEL optional, defaults to gpt-4o-mini. Use a Chat Completions model supporting JSON object responses.
