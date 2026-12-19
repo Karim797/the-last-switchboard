@@ -51,7 +51,7 @@ async def handle(ws, phone):
         if keypad:
             action, aside = KEYS.get(text, "hint"), ""
         elif phone:
-            action, aside = await interpret(text, game.guide())
+            action, aside = await interpret(text, game.phase + ": " + game.guide())
         else:
             action, aside = parse(text), ""
         reply = game.advance(action, aside)
@@ -59,7 +59,8 @@ async def handle(ws, phone):
             await ws.send_json({"type":"text", "token":reply, "last":True})
         else:
             await ws.send_json(dict(reply=reply, loop=game.loop, clues=game.clues, won=game.won,
-                                    plugged=game.plugged))
+                                    plugged=game.plugged, phase=game.phase,
+                                    ending=game.ending, mistakes=game.mistakes))
 
     try:
         if not phone:

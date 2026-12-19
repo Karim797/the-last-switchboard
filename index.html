@@ -15,24 +15,28 @@ button:hover,button:focus-visible{background:#365653}button:disabled{opacity:.55
 #rewind{grid-column:1/-1;color:#172c2c;background:#e8b772;font-weight:700}form{display:flex;gap:8px;margin-top:14px}input{min-width:0;width:100%;cursor:text;background:#0e2022}
 #status{color:#a2e3c4}footer{font-size:13px;color:#afc4bd;margin-top:20px}#history{max-height:225px;overflow:auto;font-size:14px}#history p{margin:12px 0}summary{cursor:pointer}
 @media(max-width:730px){section{grid-template-columns:1fr}article,aside{padding:17px}main{padding:18px 0}#reply{min-height:0}button{padding:10px 6px}}
+#steps{display:flex;gap:8px;margin:18px 0}#steps span{flex:1;border-top:3px solid #56726a;padding-top:6px;font:14px monospace;color:#bccdc6}
+#steps .current{color:#f3c278;border-color:#f3c278}#steps .done{color:#a2e3c4;border-color:#a2e3c4}
+#result{font:italic 25px Georgia;color:#edbd73;margin-top:14px}#mic{color:#a2e3c4}#tip{display:block;margin:10px 0;color:#bed2ca;font-size:14px}
 </style>
 <main>
 <header><small>BLACKWATER &nbsp; / &nbsp; NIGHT SERVICE</small><span id="status">Connecting…</span></header>
 <h1>The Last Switchboard</h1>
 <p>One minute. Three lines. Bring May’s train home before the clock can steal it again.</p>
-<section><article>
+<div id="steps"><span>01 Listen</span><span>02 Route</span><span>03 Echo</span></div>
+<section><article><div id="result"></div>
 <div class="row"><small>ADA • OPERATOR</small><time id="clock">11:59 PM</time><button id="sound">Enable voice</button></div>
 <div id="reply" aria-live="polite">Connecting to the station…</div>
 <nav id="pad"></nav>
-<form><input id="words" maxlength="450" placeholder="Speak to Ada in writing…" aria-label="Message to Ada" required><button>Send</button></form>
-<footer>Use the keypad or type. Each line costs one loop. Rewind after listening. Your notes survive.</footer>
+<div id="tip" role="status"></div><form><button id="mic" type="button" hidden>Speak</button><input id="words" maxlength="450" placeholder="Speak to Ada in writing…" aria-label="Message to Ada" required><button>Send</button></form>
+<footer>Use keys 0–9 or type a command. Rewind after each clue. Your notes survive.</footer>
 </article>
 <div><aside><small id="loop">LOOP 01</small><h2>Caller’s notebook</h2>
 <div><b>01 / CARRIAGE · SOUND</b><span>Waiting for May…</span></div>
 <div><b>02 / TOWER · LANDMARK</b><span>Signal key missing</span></div>
 <div><b>03 / LEDGER · TRACK</b><span>Route book closed</span></div>
 </aside><footer><details><summary>Call transcript</summary><div id="history"></div></details></footer></div></section>
-<footer>Practice line • Fictional radio drama • The clock advances on rewind. Reload to start a fresh call.</footer>
+<footer>Practice line • Browser speech recognition may send audio to your browser provider • The clock advances on rewind. Reload to start a fresh call.</footer>
 </main>
 <script>
 const el=id=>document.getElementById(id);
@@ -49,6 +53,42 @@ el('sound').onclick=()=>{
  voice=!voice;el('sound').textContent=voice?'Mute voice':'Enable voice';
  if(voice)speak();else speechSynthesis.cancel();
 };
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = el('mic');
+if (Recognition) {
+ const recognition = new Recognition();
+ recognition.lang='en-US';
+ mic.hidden=false;
+ mic.onclick=()=>{
+  if(voice) speechSynthesis.cancel();
+  mic.disabled=true;
+  el('tip').textContent='Listening…';
+  recognition.start();
+ };
+ recognition.onresult=event=>{
+  el('tip').textContent='';
+  send(event.results[0][0].transcript);
+ };
+ recognition.onerror=()=>{el('tip').textContent='Mic unavailable. Type a command or use the keypad.'};
+ recognition.onend=()=>{mic.disabled=ws.readyState!==1};
+}
+let audio;
+function chime(won){
+ if(!voice || !audio)return;
+ const tones=won?[392,494,587,784]:[523,392];
+ tones.forEach((frequency,index)=>{
+  const start=audio.currentTime+index*.12;
+  const tone=audio.createOscillator(),gain=audio.createGain();
+  tone.frequency.value=frequency;
+  gain.gain.setValueAtTime(.06,start);
+  gain.gain.exponentialRampToValueAtTime(.0001,start+.55);
+  tone.connect(gain).connect(audio.destination);
+  tone.start(start);tone.stop(start+.56);
+ });
+}
+el('sound').addEventListener('click',()=>{
+ if(voice && window.AudioContext) audio ??=new AudioContext();
+});
 function log(text){
  const p=document.createElement('p');p.textContent=text;el('history').prepend(p);
 }
@@ -58,18 +98,37 @@ function send(text,key=false){
  log('You · '+text);
  ws.send(JSON.stringify(key?{type:'dtmf',digit:text}:{type:'prompt',voicePrompt:text,last:true}));
 }
-['Carriage','Tower','Ledger','Red','Blue','Green','Repeat','Hint','New game','Rewind the clock'].forEach((name,i)=>{
+const normal=['Carriage','Tower','Ledger','Red','Blue','Green','Repeat','Hint','New game','Rewind the clock'];
+function layout(phase){
+ const labels=[...normal];
+ if(phase==='echo'){
+  labels.splice(0,6,'Whistle','Bell','Drum','','','');
+  labels[9]='Let Ada stay';
+ }
+ el('pad').replaceChildren();
+ labels.forEach((name,i)=>{
+ if(!name || (phase==='ending' && ![6,8].includes(i)))return;
  const btn=document.createElement('button'),digit=String((i+1)%10);
  const n=document.createElement('em');n.textContent=digit;
  if(i===9)btn.id='rewind';
- btn.append(n,name);btn.onclick=()=>send(digit,true);el('pad').append(btn);
+ btn.dataset.digit=digit;btn.append(n,name);btn.onclick=()=>send(digit,true);el('pad').append(btn);
+});
+}
+document.addEventListener('keydown',event=>{
+ if(event.target.tagName==='INPUT' || event.repeat || !/^[0-9]$/.test(event.key))return;
+ document.querySelector('[data-digit="'+event.key+'"]')?.click();
 });
 document.querySelector('form').onsubmit=e=>{e.preventDefault();send(el('words').value);el('words').value=''};
 ws.onmessage=e=>{
  const data=JSON.parse(e.data);
  el('reply').textContent=data.reply;el('loop').textContent='LOOP '+String(data.loop).padStart(2,'0');
- el('clock').textContent=data.won?'12:01 AM':'11:59 PM';
- el('status').textContent=data.won?'May is home':data.plugged?'Connected · '+data.plugged:'Line open';
+ const stage=['listen','route','echo','ending'].indexOf(data.phase);
+ document.querySelectorAll('#steps span').forEach((item,i)=>item.className=i<stage?'done':i===stage?'current':'');
+ layout(data.phase);
+ el('result').textContent=data.ending?data.ending+' · '+data.loop+' loops · '+data.mistakes+' misses':'';
+ el('clock').textContent=data.ending==='The thirteenth chime'?'12:01 AM':'11:59 PM';
+ if(data.won || data.reply.startsWith('Blackwater.'))chime(data.won);
+ el('status').textContent=data.won?'May is home':data.phase==='echo'?'One last choice':data.phase==='route'?'Choose the track':data.plugged?'Connected · '+data.plugged:'Line open';
  document.querySelectorAll('aside span').forEach((s,i)=>s.textContent=data.clues[['carriage','tower','ledger'][i]]||'Awaiting connection…');
  log('Ada · '+data.reply);speak();
 };

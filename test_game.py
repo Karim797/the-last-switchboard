@@ -27,9 +27,28 @@ class Tests(unittest.TestCase):
             game.advance(next(c for c in COLORS if c!=correct))
             self.assertFalse(game.won)
             game.advance(correct)
+            self.assertEqual(game.phase,"echo")
+            game.advance(LINES[(sound+1)%3])
+            self.assertFalse(game.won)
+            game.advance(LINES[sound])
+            self.assertEqual(game.ending,"The thirteenth chime")
             self.assertTrue(game.won)
             game.advance("restart")
             self.assertFalse(game.clues)
+
+    def test_stay_and_restart(self):
+        game = Story()
+        for line in LINES:
+            game.advance(line)
+            game.advance("rewind")
+        game.advance(game.solution)
+        self.assertIn("first sound", game.advance("repeat"))
+        ending = game.advance("rewind")
+        self.assertEqual(game.ending, "The night keeper")
+        self.assertEqual(game.advance("bell"), ending)
+        game.advance("restart")
+        self.assertEqual(game.phase, "listen")
+        self.assertEqual(game.mistakes, 0)
 
     def test_browser_isolation(self):
         client = TestClient(app.app)

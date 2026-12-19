@@ -14,13 +14,14 @@ Use Python 3.12. In PowerShell open the extracted project directory and run:
     .\.venv\Scripts\python.exe -m uvicorn app:app --no-access-log
 
 On macOS/Linux use python3.12 -m venv .venv and replace the Windows Python path with .venv/bin/python.
-Open http://127.0.0.1:8000 and click Enable voice for browser speech synthesis if available. Practice uses typed commands or keypad and local rules, with a separate puzzle per tab. The real microphone experience is on the phone line. Browser and telephone games are independent.
+Open http://127.0.0.1:8000 and click Enable voice for browser speech synthesis if available. Practice accepts typed commands, keypad digits and push-to-talk in supported browsers. Browser speech recognition may use the browser provider’s servers. Practice uses local rules and a separate puzzle per tab. Twilio handles the telephone experience. Browser and telephone games are independent.
 
 ## Solve one run
 1. Press 1 (carriage). Write down the sound. Press 0 to rewind.
 2. Press 2 (tower). Match the sound to its landmark. Press 0.
 3. Press 3 (ledger). Match that landmark to the route color. Press 0.
-4. Choose 4 red, 5 blue or 6 green. Seven repeats, eight gives help, nine starts over. Wrong guesses rewind with clues retained. Revisit any line after rewinding. The clock is turn-based. Each connection lasts up to ten minutes.
+4. Choose 4 red, 5 blue or 6 green.
+5. May is safe. Recall the carriage sound to free Ada (1 whistle, 2 bell, 3 drum), or press 0 to leave her at the switchboard. Seven repeats, eight gives help, nine starts over. Wrong guesses rewind with clues retained. Revisit any line after rewinding. The clock is turn-based. Each connection lasts up to ten minutes.
 
 ## Deploy on Railway
 1. Connect the main branch as a Docker service, generate a Railway domain targeting port 8000 and use one replica and one worker.
@@ -35,7 +36,7 @@ Open http://127.0.0.1:8000 and click Enable voice for browser speech synthesis i
 ## Architecture
 Caller → Twilio Voice → signed POST /voice → one-use WebSocket ticket → ConversationRelay speech/DTMF → FastAPI → intent and short in-character lines via OpenAI → deterministic story engine → text tokens → Twilio speech. Interrupts cancel pending inference. Keys skip inference. A model cannot directly write puzzle state. The switchboard controls clue text, route validation and endings. Model errors use a limited English parser. No audio recordings or database. Spoken content passes through Twilio and transcripts go to OpenAI when configured. Use fictional details. Apply hosting limits and provider budgets before sharing.
 
-Tests cover 108 combinations, concurrent isolation, signed webhook, ticket replay, simulated relay messages, mocked model and timeout. Live telephony, live model, Docker deployment and actual latency still require verification. No real call has been made in the supplied test environment.
+Tests cover 108 combinations, concurrent isolation, signed webhook, ticket replay, simulated relay messages, mocked model and timeout. Live telephony, live model, Docker deployment and actual latency still require verification. No real phone call has been verified yet. Browser chimes and speech controls are separate from the telephone audio.
 
 Rules: https://twilio.devpost.com/rules
 Onboarding: https://www.twilio.com/docs/voice/conversationrelay/onboarding
